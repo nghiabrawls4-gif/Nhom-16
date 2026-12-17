@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Trang chủ | Đặt Lịch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <section class="hero">
+      <div>
+        <h1>Đặt sân thể thao<br />trong vài cú nhấp.</h1>
+        <p>
+          Xem khung giờ còn trống theo ngày, đặt lịch không lo trùng giờ và hủy
+          khi đổi kế hoạch.
+        </p>
+        <a class="btn alt" href="venues.html">Xem sân thể thao</a>
+        <a class="btn" id="cta" href="register.html">Tạo tài khoản</a>
+      </div>
+    </section>
+    <main>
+      <h2>Cách hoạt động</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Chọn sân</h3>
+          <p class="muted">
+            Lọc theo môn và số người chơi để tìm sân bóng đá, cầu lông, tennis
+            phù hợp với nhóm.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Xem giờ trống</h3>
+          <p class="muted">
+            Lịch theo ngày được cập nhật trực tiếp từ hệ thống.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Đặt và quản lý</h3>
+          <p class="muted">
+            Mỗi khung giờ chỉ một người đặt được. Bạn có thể xem lịch sử và hủy
+            lịch.
+          </p>
+        </div>
+      </div>
+      <h2>Sân nổi bật</h2>
+      <div id="featured" class="grid"><p class="muted">Đang tải...</p></div>
+      <p><a href="venues.html">Xem tất cả sân thể thao</a></p>
+    </main>
+    <script type="module">
+      import * as A from "./app.js";
+      A.initNav();
+      // Ẩn nút "Tạo tài khoản" nếu đã đăng nhập
+      A.authReady.then((u) => {
+        if (u) cta.style.display = "none";
+      });
+      // Đọc Firestore: hiển thị tối đa 3 sân
+      A.loadVenues()
+        .then((v) => {
+          featured.innerHTML =
+            v
+              .slice(0, 3)
+              .map(
+                (
+                  x,
+                ) => `<a class="card" href="venue-detail.html?id=${x.id}"><h3>${A.esc(x.name)}</h3>
+ <span class="tag">${A.typeName(x.type)}</span><p class="muted">${A.esc(x.location)}</p><b>${A.money(x.price)}/giờ</b></a>`,
+              )
+              .join("") ||
+            '<p class="muted">Chưa có sân nào. Quản trị viên có thể thêm sân trong trang Quản lý.</p>';
+        })
+        .catch(() => {
+          featured.innerHTML =
+            '<p class="muted">Chưa tải được danh sách sân.</p>';
+        });
+    </script>
+  </body>
+</html>
