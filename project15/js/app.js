@@ -43,7 +43,7 @@ export function chongXSS(giaTri) {
 }
 
 export function dinhDangTien(soTien) {
-  return Number(soTien || 0).toLocaleString("vi-VN") + " ₫";
+  return `${Number(soTien ?? 0).toLocaleString("vi-VN")} ₫`;
 }
 
 export function tenLoaiSan(loai) {
@@ -78,20 +78,20 @@ export function slotSangPhut(slot) {
   if (s.length !== 4 || isNaN(Number(s))) {
     throw new Error("Mã khung giờ phải có dạng HHMM.");
   }
-  return gioSangPhut(s.slice(0, 2) + ":" + s.slice(2));
+  return gioSangPhut(`${s.slice(0, 2)}:${s.slice(2)}`);
 }
 
 export function phutSangSlot(phut) {
   const gio = String(Math.floor(phut / 60)).padStart(2, "0");
   const le = String(phut % 60).padStart(2, "0");
-  return gio + le;
+  return `${gio}${le}`;
 }
 
 export function phutSangGio(phut) {
   if (phut === 1440) return "24:00";
   const gio = String(Math.floor(phut / 60)).padStart(2, "0");
   const le = String(phut % 60).padStart(2, "0");
-  return gio + ":" + le;
+  return `${gio}:${le}`;
 }
 
 export function coTrungGio(batDauA, ketThucA, batDauB, ketThucB) {
@@ -126,8 +126,8 @@ export function layThongBaoLoiAuth(loi) {
     "auth/too-many-requests": "Bạn thử quá nhiều lần. Vui lòng đợi một lát.",
     "auth/network-request-failed": "Lỗi kết nối mạng. Vui lòng kiểm tra internet."
   };
-  const maLoi = loi && loi.code ? loi.code : "";
-  return bangLoi[maLoi] || "Có lỗi xảy ra. Vui lòng thử lại.";
+  const maLoi = loi?.code ?? "";
+  return bangLoi[maLoi] ?? "Có lỗi xảy ra. Vui lòng thử lại.";
 }
 
 // Kiểm tra họ tên (2-60 ký tự) và SĐT Việt Nam 10 số
@@ -195,14 +195,14 @@ export function ngayHomNay() {
   const nam = homNay.getFullYear();
   const thang = String(homNay.getMonth() + 1).padStart(2, "0");
   const ngay = String(homNay.getDate()).padStart(2, "0");
-  return nam + "-" + thang + "-" + ngay;
+  return `${nam}-${thang}-${ngay}`;
 }
 
 // Khởi tạo menu, nút đăng xuất và ẩn/hiện mục theo trạng thái đăng nhập
 export function khoiTaoGiaoDien() {
   const nutDangXuat = document.getElementById("nut-dang-xuat");
   if (nutDangXuat) {
-    nutDangXuat.addEventListener("click", async function () {
+    nutDangXuat.addEventListener("click", async () => {
       try {
         await signOut(auth);
         window.location.assign("index.html");
@@ -224,27 +224,27 @@ export function khoiTaoGiaoDien() {
     return false;
   }
 
-  onAuthStateChanged(auth, async function (user) {
+  onAuthStateChanged(auth, async (user) => {
     const phanTuKhach = document.querySelectorAll("[data-khach]");
     const phanTuDangNhap = document.querySelectorAll("[data-dang-nhap]");
     const phanTuAdmin = document.querySelectorAll("[data-admin]");
 
-    phanTuKhach.forEach(function (el) { el.hidden = Boolean(user); });
-    phanTuDangNhap.forEach(function (el) { el.hidden = !user; });
+    phanTuKhach.forEach((el) => { el.hidden = Boolean(user); });
+    phanTuDangNhap.forEach((el) => { el.hidden = !user; });
     if (nutDangXuat) nutDangXuat.hidden = !user;
 
     if (!user) {
-      phanTuAdmin.forEach(function (el) { el.hidden = true; });
+      phanTuAdmin.forEach((el) => { el.hidden = true; });
       return;
     }
 
     try {
       const hoSoSnap = await getDoc(doc(db, "users", user.uid));
       const laAdmin = hoSoSnap.exists() && hoSoSnap.data().role === "admin";
-      phanTuAdmin.forEach(function (el) { el.hidden = !laAdmin; });
+      phanTuAdmin.forEach((el) => { el.hidden = !laAdmin; });
     } catch (loi) {
       console.error("Không thể đọc vai trò tài khoản:", loi);
-      phanTuAdmin.forEach(function (el) { el.hidden = true; });
+      phanTuAdmin.forEach((el) => { el.hidden = true; });
     }
   });
 
@@ -253,13 +253,13 @@ export function khoiTaoGiaoDien() {
 
 // Kiểm tra đã đăng nhập chưa (nếu chưa thì chuyển sang login.html)
 export function yeuCauDangNhap(chiAdmin = false) {
-  return new Promise(function (resolve) {
-    const huyTheoDoi = onAuthStateChanged(auth, async function (user) {
+  return new Promise((resolve) => {
+    const huyTheoDoi = onAuthStateChanged(auth, async (user) => {
       huyTheoDoi();
 
       if (!user) {
-        const trangHienTai = window.location.pathname.split("/").pop() + window.location.search;
-        window.location.replace("login.html?next=" + encodeURIComponent(trangHienTai));
+        const trangHienTai = `${window.location.pathname.split("/").pop()}${window.location.search}`;
+        window.location.replace(`login.html?next=${encodeURIComponent(trangHienTai)}`);
         resolve(null);
         return;
       }
