@@ -1,6 +1,6 @@
 # Dự án #15: Sân Bóng 247 — Hệ thống đặt lịch sân bóng đá trực tuyến
 
-Repository lưu trữ mã nguồn **Dự án #15 (Sân Bóng 247)** và tài liệu phân công của nhóm 3 thành viên (**Minh**, **Hiệp**, **Nghĩa**).
+Repository lưu trữ mã nguồn **Dự án #15 (Sân Bóng 247)** của nhóm 3 thành viên (**Minh**, **Hiệp**, **Nghĩa**).
 
 ---
 
@@ -11,18 +11,19 @@ Nhom-16/
 ├── project15/          # Mã nguồn ứng dụng Sân Bóng 247 (9 trang HTML + Firebase)
 │   ├── assets/pitches/ # Ảnh sân (.webp)
 │   ├── css/            # Giao diện chung (style.css)
-│   ├── js/             # 6 file JS lõi & 9 file js/pages/*.js
-│   └── README.md       # Hướng dẫn kỹ thuật & chạy dự án
-├── docs/               # Đề cương, sơ đồ kiến trúc và tài liệu phân công nhóm
+│   └── js/             # 6 file JS lõi & 9 file js/pages/*.js
 └── README.md
 ```
 
-### Tài liệu chính
+---
 
-- **Hướng dẫn kỹ thuật Dự án #15:** [project15/README.md](project15/README.md)
-- **Tổng quan & phân công nhóm (Markdown):** [docs/tong-quan-va-phan-cong-project15.md](docs/tong-quan-va-phan-cong-project15.md)
-- **Tổng quan & phân công nhóm (PDF):** [docs/tong-quan-va-phan-cong-project15.pdf](docs/tong-quan-va-phan-cong-project15.pdf)
-- **Sơ đồ tổng quan hệ thống:** [docs/so-do-tong-quan-project15.md](docs/so-do-tong-quan-project15.md)
+## Chạy nhanh
+
+> Không mở trực tiếp bằng `file://` vì dự án dùng ES Modules.
+
+- **VS Code Live Server:** mở `project15/index.html` → bấm **Go Live**.
+- **Hoặc dùng Node.js:** `npx serve project15`
+- **Hoặc dùng Python:** `cd project15` → `python -m http.server 5500`
 
 ---
 
