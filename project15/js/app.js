@@ -1,9 +1,7 @@
-// Các hàm dùng chung cho toàn bộ trang web Sân Bóng 247
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { auth, db, daCauHinhFirebase } from "./firebase.js";
 
-// Danh sách trang hợp lệ khi chuyển hướng sau đăng nhập
 const cacTrangHopLe = [
   "index.html",
   "venues.html",
@@ -14,7 +12,6 @@ const cacTrangHopLe = [
   "profile.html"
 ];
 
-// Hiển thị thông báo trạng thái (loai: "" | "thanh-cong" | "that-bai")
 export function hienThongBao(phanTu, noiDung, loai = "") {
   if (!phanTu) return;
   phanTu.textContent = noiDung;
@@ -24,27 +21,20 @@ export function hienThongBao(phanTu, noiDung, loai = "") {
   }
 }
 
-// Hiển thị hoặc xóa thông báo lỗi ngay dưới ô nhập
 export function hienLoiO(oNhap, theLoi, noiDung) {
-  if (theLoi) {
-    theLoi.textContent = noiDung;
-  }
-  if (oNhap) {
-    if (noiDung) {
-      oNhap.classList.add("o-loi");
-    } else {
-      oNhap.classList.remove("o-loi");
-    }
+  if (theLoi) theLoi.textContent = noiDung;
+  if (!oNhap) return;
+  if (noiDung) {
+    oNhap.classList.add("o-loi");
+  } else {
+    oNhap.classList.remove("o-loi");
   }
 }
 
-// Làm sạch chuỗi trước khi chèn vào innerHTML để tránh lỗi XSS
+// Tránh lỗi chèn thẻ HTML khi dùng innerHTML
 export function chongXSS(giaTri) {
-  let chuoi = "";
-  if (giaTri !== null && giaTri !== undefined) {
-    chuoi = String(giaTri);
-  }
-  return chuoi
+  if (giaTri === null || giaTri === undefined) return "";
+  return String(giaTri)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -52,16 +42,10 @@ export function chongXSS(giaTri) {
     .replaceAll("'", "&#39;");
 }
 
-// Định dạng tiền Việt Nam (ví dụ: 350.000 ₫)
 export function dinhDangTien(soTien) {
-  return new Intl.NumberFormat("vi-VN", {
-    style: "currency",
-    currency: "VND",
-    maximumFractionDigits: 0
-  }).format(Number(soTien) || 0);
+  return Number(soTien || 0).toLocaleString("vi-VN") + " ₫";
 }
 
-// Đổi mã loại sân sang tên tiếng Việt dễ đọc
 export function tenLoaiSan(loai) {
   if (loai === "5v5") return "Sân 5 người";
   if (loai === "7v7") return "Sân 7 người";
@@ -69,7 +53,6 @@ export function tenLoaiSan(loai) {
   return "Sân bóng";
 }
 
-// Chọn ảnh sân bóng tương ứng với loại sân
 export function anhTheoLoaiSan(loai) {
   if (loai === "5v5") return "./assets/pitches/san-5.webp";
   if (loai === "7v7") return "./assets/pitches/san-7.webp";
@@ -77,30 +60,33 @@ export function anhTheoLoaiSan(loai) {
   return "./assets/pitches/anh-bia.webp";
 }
 
-// Chuyển chuỗi giờ "HH:MM" (hoặc "24:00") sang số phút tính từ 00:00
+// Đổi "08:30" -> 510 phút
 export function gioSangPhut(chuoiGio) {
   if (chuoiGio === "24:00") return 1440;
-  const khop = /^(0?\d|1\d|2[0-3]):([0-5]\d)$/.exec(chuoiGio);
-  if (!khop) throw new Error("Giờ không hợp lệ. Ví dụ đúng: 06:00");
-  return Number(khop[1]) * 60 + Number(khop[2]);
+  const tach = String(chuoiGio || "").split(":");
+  const gio = Number(tach[0]);
+  const phut = Number(tach[1]);
+  if (tach.length !== 2 || isNaN(gio) || isNaN(phut) || gio < 0 || gio > 23 || phut < 0 || phut > 59) {
+    throw new Error("Giờ không hợp lệ. Ví dụ đúng: 06:00");
+  }
+  return gio * 60 + phut;
 }
 
-// Chuyển mã slot "HHMM" (ví dụ "0900") sang số phút
+// Đổi "0900" -> 540 phút
 export function slotSangPhut(slot) {
-  if (!/^\d{4}$/.test(slot)) throw new Error("Mã khung giờ phải có dạng HHMM.");
-  const gio = slot.slice(0, 2);
-  const phut = slot.slice(2);
-  return gioSangPhut(gio + ":" + phut);
+  const s = String(slot || "");
+  if (s.length !== 4 || isNaN(Number(s))) {
+    throw new Error("Mã khung giờ phải có dạng HHMM.");
+  }
+  return gioSangPhut(s.slice(0, 2) + ":" + s.slice(2));
 }
 
-// Chuyển số phút sang mã slot "HHMM"
 export function phutSangSlot(phut) {
   const gio = String(Math.floor(phut / 60)).padStart(2, "0");
   const le = String(phut % 60).padStart(2, "0");
   return gio + le;
 }
 
-// Chuyển số phút sang chuỗi giờ "HH:MM" (1440 -> "24:00")
 export function phutSangGio(phut) {
   if (phut === 1440) return "24:00";
   const gio = String(Math.floor(phut / 60)).padStart(2, "0");
@@ -108,12 +94,10 @@ export function phutSangGio(phut) {
   return gio + ":" + le;
 }
 
-// Kiểm tra hai khoảng thời gian có bị trùng nhau không
 export function coTrungGio(batDauA, ketThucA, batDauB, ketThucB) {
   return batDauA < ketThucB && batDauB < ketThucA;
 }
 
-// Tạo danh sách các khung giờ 1 tiếng từ giờ mở cửa đến giờ đóng cửa
 export function taoDanhSachKhungGio(gioMo, gioDong, tapSlotDaDat = new Set()) {
   const batDau = gioSangPhut(gioMo);
   const ketThuc = gioSangPhut(gioDong);
@@ -131,7 +115,6 @@ export function taoDanhSachKhungGio(gioMo, gioDong, tapSlotDaDat = new Set()) {
   return danhSach;
 }
 
-// Đổi mã lỗi Firebase Auth sang câu tiếng Việt dễ hiểu
 export function layThongBaoLoiAuth(loi) {
   const bangLoi = {
     "auth/invalid-email": "Email không đúng định dạng.",
@@ -143,39 +126,24 @@ export function layThongBaoLoiAuth(loi) {
     "auth/too-many-requests": "Bạn thử quá nhiều lần. Vui lòng đợi một lát.",
     "auth/network-request-failed": "Lỗi kết nối mạng. Vui lòng kiểm tra internet."
   };
-  let maLoi = "";
-  if (loi && loi.code) {
-    maLoi = loi.code;
-  }
-  if (bangLoi[maLoi]) {
-    return bangLoi[maLoi];
-  }
-  return "Có lỗi xảy ra. Vui lòng thử lại.";
+  const maLoi = loi && loi.code ? loi.code : "";
+  return bangLoi[maLoi] || "Có lỗi xảy ra. Vui lòng thử lại.";
 }
 
-// Kiểm tra họ tên và số điện thoại bằng Regex + cờ ok
+// Kiểm tra họ tên (2-60 ký tự) và SĐT Việt Nam 10 số
 export function kiemTraHoSo(hoTen, soDienThoai) {
   let ok = true;
   let loiHoTen = "";
   let loiSoDienThoai = "";
 
-  let tenGoc = "";
-  if (hoTen !== null && hoTen !== undefined) {
-    tenGoc = String(hoTen);
-  }
-  let sdtGoc = "";
-  if (soDienThoai !== null && soDienThoai !== undefined) {
-    sdtGoc = String(soDienThoai);
-  }
-  const tenSach = tenGoc.trim();
-  const sdtSach = sdtGoc.trim();
+  const tenSach = String(hoTen || "").trim();
+  const sdtSach = String(soDienThoai || "").trim();
 
-  if (!/^[\p{L}][\p{L}\s'-]{1,59}$/u.test(tenSach)) {
-    loiHoTen = "Họ tên cần từ 2 đến 60 ký tự hợp lệ.";
+  if (tenSach.length < 2 || tenSach.length > 60) {
+    loiHoTen = "Họ tên cần từ 2 đến 60 ký tự.";
     ok = false;
   }
 
-  // Khớp với validPhone() trong firestore.rules
   if (!/^0[35789]\d{8}$/.test(sdtSach)) {
     loiSoDienThoai = "Số điện thoại gồm 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.";
     ok = false;
@@ -190,48 +158,47 @@ export function kiemTraHoSo(hoTen, soDienThoai) {
   };
 }
 
-// Kiểm tra đường dẫn ?next=... hợp lệ trước khi chuyển trang sau đăng nhập
+// Lấy trang cần quay lại sau khi đăng nhập (?next=...)
 export function layTrangTiepTheo(macDinh = "index.html") {
   const next = new URLSearchParams(window.location.search).get("next");
   if (!next) return macDinh;
-  try {
-    const url = new URL(next, window.location.origin);
-    const tenTrang = url.pathname.split("/").pop();
-    if (url.origin === window.location.origin && cacTrangHopLe.includes(tenTrang)) {
-      return next;
-    }
-  } catch {
-    return macDinh;
+  const tenTrang = next.split("?")[0];
+  if (cacTrangHopLe.includes(tenTrang)) {
+    return next;
   }
   return macDinh;
 }
 
-// Kiểm tra chuỗi ngày "YYYY-MM-DD" có hợp lệ không
 export function kiemTraNgayHopLe(chuoiNgay) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(chuoiNgay || "")) return null;
-  const ngay = new Date(chuoiNgay + "T00:00:00");
-  const tach = chuoiNgay.split("-").map(Number);
+  if (!chuoiNgay) return null;
+  const tach = String(chuoiNgay).split("-");
+  if (tach.length !== 3) return null;
+
+  const nam = Number(tach[0]);
+  const thang = Number(tach[1]);
+  const ngaySo = Number(tach[2]);
+  const ngay = new Date(nam, thang - 1, ngaySo);
+
   if (
-    Number.isNaN(ngay.getTime()) ||
-    ngay.getFullYear() !== tach[0] ||
-    ngay.getMonth() + 1 !== tach[1] ||
-    ngay.getDate() !== tach[2]
+    isNaN(ngay.getTime()) ||
+    ngay.getFullYear() !== nam ||
+    ngay.getMonth() + 1 !== thang ||
+    ngay.getDate() !== ngaySo
   ) {
     return null;
   }
   return ngay;
 }
 
-// Lấy chuỗi ngày hôm nay theo giờ máy ("YYYY-MM-DD")
 export function ngayHomNay() {
-  const bayGio = new Date();
-  const nam = bayGio.getFullYear();
-  const thang = String(bayGio.getMonth() + 1).padStart(2, "0");
-  const ngay = String(bayGio.getDate()).padStart(2, "0");
+  const homNay = new Date();
+  const nam = homNay.getFullYear();
+  const thang = String(homNay.getMonth() + 1).padStart(2, "0");
+  const ngay = String(homNay.getDate()).padStart(2, "0");
   return nam + "-" + thang + "-" + ngay;
 }
 
-// Khởi tạo thanh điều hướng, nút đăng xuất và kiểm tra cấu hình Firebase
+// Khởi tạo menu, nút đăng xuất và ẩn/hiện mục theo trạng thái đăng nhập
 export function khoiTaoGiaoDien() {
   const nutDangXuat = document.getElementById("nut-dang-xuat");
   if (nutDangXuat) {
@@ -284,7 +251,7 @@ export function khoiTaoGiaoDien() {
   return true;
 }
 
-// Bắt buộc đăng nhập (và kiểm tra quyền admin nếu chiAdmin = true)
+// Kiểm tra đã đăng nhập chưa (nếu chưa thì chuyển sang login.html)
 export function yeuCauDangNhap(chiAdmin = false) {
   return new Promise(function (resolve) {
     const huyTheoDoi = onAuthStateChanged(auth, async function (user) {
