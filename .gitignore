@@ -1,0 +1,14 @@
+# Hệ điều hành & trình soạn thảo
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Thư mục tạm / gói cài đặt
+node_modules/
+*.log
+
+# Thư mục công cụ cá nhân
+.agents/
+anti-slop/
+skills-lock.json
