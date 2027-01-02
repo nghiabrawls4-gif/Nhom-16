@@ -37,6 +37,22 @@ Nhom-16/
 
 ---
 
+## File dùng chung `project15/js/app.js` & `id` menu
+
+File `project15/js/app.js` đã được rút gọn còn **13 hàm dùng chung** dễ đọc, dễ gọi cho cả nhóm:
+
+- **Menu & đăng nhập:** `khoiTaoMenu`, `kiemTraDangNhap`
+- **Hiển thị & thông báo:** `hienThongBao`, `hienLoiO`, `dinhDangTien`, `tenLoaiSan`, `anhTheoLoaiSan`
+- **Ngày & giờ:** `gioSangPhut`, `phutSangGio`, `taoDanhSachKhungGio`, `ngayHomNay`
+- **Kiểm tra dữ liệu & lỗi:** `kiemTraHoSo`, `layThongBaoLoiAuth`
+
+Lưu ý khi ghép trang mới:
+- `khoiTaoMenu()` ẩn/hiện menu theo **6 `id` trực tiếp** (thay cho `data-khach`, `data-dang-nhap`, `data-admin` cũ):
+  `#menu-dang-nhap`, `#menu-dang-ky`, `#menu-lich-cua-toi`, `#menu-tai-khoan`, `#menu-quan-ly-san`, `#nut-dang-xuat`.
+- `kiemTraDangNhap(chiAdmin, khiHopLe)` dùng **callback** `khiHopLe(user, profile)` thay vì trả về `Promise`.
+
+---
+
 ## Quy ước làm việc & Git
 
 1. **Nhánh chung `main` + 3 nhánh riêng `minh`, `hiep`, `nghia`:**
